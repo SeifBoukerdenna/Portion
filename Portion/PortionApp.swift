@@ -1,32 +1,28 @@
 //
 //  PortionApp.swift
-//  Portion
-//
-//  Created by Malik Macbook on 2025-12-30.
+//  Portion - Gamified Edition
 //
 
 import SwiftUI
-import SwiftData
+import FirebaseCore
 
 @main
 struct PortionApp: App {
-    var sharedModelContainer: ModelContainer = {
-        let schema = Schema([
-            Item.self,
-        ])
-        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
-
-        do {
-            return try ModelContainer(for: schema, configurations: [modelConfiguration])
-        } catch {
-            fatalError("Could not create ModelContainer: \(error)")
-        }
-    }()
-
+    @StateObject private var appViewModel = AppViewModel()
+    
+    init() {
+        FirebaseApp.configure()
+    }
+    
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            if appViewModel.hasCompletedOnboarding {
+                MainContentView()
+                    .environmentObject(appViewModel)
+            } else {
+                OnboardingView()
+                    .environmentObject(appViewModel)
+            }
         }
-        .modelContainer(sharedModelContainer)
     }
 }
